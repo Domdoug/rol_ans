@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rol de procedimentos da ANS</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --fundo: #f6f7f8; --folha: #ffffff; --tinta: #191919; --suave: #5c5c5c;
+  --fio: #dcdfe2; --cheio: #cfe3fb; --cheio-forte: #1d66ba; --meio: #ecf0f4;
+  --alerta: #fbb315; --foco: #257de0; --elo: #1a5fae; --campo: #dcdfe2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #111315; --folha: #191919; --tinta: #efefef; --suave: #a6a6a6;
+    --fio: #33373b; --cheio: #17395f; --cheio-forte: #7db6f5; --meio: #24282c;
+    --alerta: #fbb315; --foco: #338ced; --elo: #86bbf5; --campo: #6b7178;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--fundo); color: var(--tinta);
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 18px; line-height: 1.35; margin: 0; }
+h3 { font-size: 15px; margin: 24px 0 8px; }
+p { margin: 0; }
+a { color: var(--elo); }
+.suave { color: var(--suave); }
+.nota { font-size: 14px; max-width: 85ch; }
+.aviso {
+  margin: 16px 0 0; padding: 10px 14px; background: var(--folha); border: 1px solid var(--fio);
+  border-radius: 8px; max-width: 100ch;
+}
+nav { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 20px 0; border-bottom: 1px solid var(--fio); }
+nav a { padding: 8px 12px; color: var(--suave); text-decoration: none; border-bottom: 3px solid transparent; }
+nav a:hover { color: var(--tinta); }
+nav a[aria-current] { color: var(--tinta); font-weight: 600; border-color: var(--foco); }
+.totais { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 24px; padding: 0; }
+.totais div { display: flex; flex-direction: column-reverse; }
+.totais dt { color: var(--suave); font-size: 13px; }
+.totais dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+.filtros label { display: grid; gap: 4px; font-size: 13px; color: var(--suave); }
+.filtros .texto { flex: 1 1 100%; }
+.filtros .texto input { font-size: 17px; padding: 10px 12px; }
+input, select, button { font: inherit; color: inherit; }
+input, select { color: var(--tinta); }
+::placeholder { color: var(--suave); opacity: 1; }
+input[type="search"], select, .acao {
+  background: var(--folha); border: 1px solid var(--campo); border-radius: 6px;
+  padding: 7px 10px; min-width: 0; max-width: 100%;
+}
+select { width: 190px; }
+.acao { cursor: pointer; }
+.acao:hover { border-color: var(--cheio-forte); }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+.topo { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin-bottom: 8px; }
+.simples { background: none; border: 0; padding: 0; color: var(--elo); text-decoration: underline; cursor: pointer; text-align: left; }
+.par { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.resultado {
+  display: block; width: 100%; text-align: left; cursor: pointer; padding: 10px 12px;
+  background: none; border: 0; border-top: 1px solid var(--fio); overflow-wrap: anywhere;
+}
+.resultado:hover { background: var(--meio); }
+.resultado[aria-current] { background: var(--cheio); }
+.resultado strong { font-weight: 600; font-size: 14px; }
+.resultado .suave { font-size: 13px; }
+.resultado[aria-current] .suave { color: var(--tinta); }
+.resultado span { display: block; }
+.selos { display: flex !important; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.selo {
+  display: inline-block !important; border: 1px solid var(--fio); border-radius: 3px; padding: 0 5px;
+  font-size: 12px; line-height: 18px; background: var(--folha); color: var(--tinta);
+}
+.selo.sinal { background: var(--alerta); border-color: var(--alerta); color: #0b0b0b; }
+.ficha {
+  background: var(--folha); border: 1px solid var(--fio); border-radius: 8px; padding: 20px;
+  position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; overflow-wrap: anywhere;
+}
+.ficha .voltar { display: none; margin-bottom: 12px; }
+.rolagem { overflow-x: auto; overflow-wrap: normal; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-top: 1px solid var(--fio); }
+thead th { border-top: 0; color: var(--suave); font-weight: 400; font-size: 13px; }
+tbody th { font-weight: 400; }
+.num { text-align: right; }
+.codigo { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cobertura { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cobertura li { padding: 6px 10px; border-radius: 6px; border: 1px dashed var(--fio); color: var(--suave); }
+.cobertura li.sim { background: var(--cheio); border: 1px solid transparent; color: var(--tinta); }
+.cobertura b { display: block; font-weight: 600; }
+.dut { font-size: 14px; border-left: 3px solid var(--fio); padding-left: 14px; }
+.dut p { margin: 0 0 10px; white-space: pre-line; }
+.dut table { margin: 0 0 12px; font-size: 13px; }
+.dut del { color: var(--suave); }
+.dut:not(.antiga) del { display: none; }
+.grupos { display: grid; gap: 2px; }
+.grupos button {
+  display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px; align-items: center;
+  background: none; border: 0; padding: 3px 4px; text-align: left; cursor: pointer; border-radius: 4px; font-size: 14px;
+}
+.grupos button:hover { background: var(--meio); }
+.grupos .trilho { display: flex; align-items: center; gap: 8px; }
+.grupos i { display: block; height: 16px; min-width: 2px; background: var(--foco); border-radius: 0 4px 4px 0; }
+.bloco { margin-bottom: 36px; }
+.item { padding: 14px 0; border-top: 1px solid var(--fio); overflow-wrap: anywhere; }
+.item h2 { font-size: 16px; }
+.elos { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; margin-top: 4px; }
+summary { cursor: pointer; }
+details.item > summary { font-weight: 600; }
+.mais { margin: 16px 0; }
+mark { background: var(--alerta); color: #0b0b0b; border-radius: 2px; }
+@media (max-width: 900px) {
+  .par { grid-template-columns: minmax(0, 1fr); }
+  .ficha { position: static; max-height: none; padding: 16px; }
+  .aberta .achados, .aberta .filtros { display: none; }
+  .aberta .ficha .voltar { display: inline-block; }
+  .par:not(.aberta-par) .ficha { display: none; }
+  .filtros label:not(.texto) { flex: 1 1 140px; }
+  select { width: 100%; }
+  .grupos button { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media print {
+  nav, .filtros, .achados, .acao { display: none; }
+  .par { display: block; } .ficha { position: static; max-height: none; border: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Rol de Procedimentos e Eventos em Saúde</h1>
+  <p class="suave" id="base"></p>
+  <p class="aviso" id="aviso" hidden></p>
+  <nav aria-label="Seções" id="nav">
+    <a href="#pesquisa">Pesquisar</a>
+    <a href="#panorama">Panorama</a>
+    <a href="#diretrizes">Diretrizes</a>
+    <a href="#normas">Normas</a>
+    <a href="#tuss">Códigos TUSS</a>
+    <a href="#conferencia">Conferência</a>
+  </nav>
+
+  <section id="pesquisa">
+    <form class="filtros" id="filtros">
+      <label class="texto">Procedimento, termo ou código TUSS
+        <input id="texto" type="search" autocomplete="off" placeholder="Ex.: ressonância mama, 40808041, DUT 64">
+      </label>
+      <label>Capítulo <select id="cap"></select></label>
+      <label>Grupo <select id="grupo"></select></label>
+      <label>Segmentação <select id="seg"></select></label>
+      <label>Diretriz de utilização <select id="dut"><option value="">Todas</option><option value="s">Com diretriz</option><option value="n">Sem diretriz</option></select></label>
+      <label>Alta complexidade (PAC) <select id="pac"><option value="">Todos</option><option value="s">Sim</option><option value="n">Não</option></select></label>
+      <label>RN citada <select id="rn"></select></label>
+      <label>Vigência <select id="vig"><option value="">Todas</option><option value="s">Já em vigor</option><option value="n">Ainda não vigente</option></select></label>
+      <button class="acao" type="reset">Limpar</button>
+    </form>
+    <div class="par" id="par">
+      <div class="achados">
+        <div class="topo"><strong id="quantos" role="status"></strong><button class="simples" type="button" id="csv">Baixar em CSV</button></div>
+        <p class="nota" id="nas-dut"></p>
+        <ul class="lista" id="resultados"></ul>
+        <button class="acao mais" type="button" id="mais">Mostrar mais</button>
+      </div>
+      <article class="ficha" id="ficha" tabindex="-1" aria-label="Ficha do procedimento"></article>
+    </div>
+  </section>
+
+  <section id="panorama" hidden></section>
+
+  <section id="diretrizes" hidden>
+    <form class="filtros"><label class="texto">Palavra no título ou no texto da diretriz
+      <input id="texto-dut" type="search" autocomplete="off" placeholder="Ex.: cabozantinibe, psoríase"></label></form>
+    <p class="topo" id="quantas-dut" role="status"></p>
+    <div id="lista-dut"></div>
+  </section>
+
+  <section id="normas" hidden></section>
+
+  <section id="tuss" hidden>
+    <form class="filtros">
+      <label class="texto">Código ou termo TUSS
+        <input id="texto-tuss" type="search" autocomplete="off" placeholder="Ex.: 10101012, anestesia"></label>
+      <label>Correlação com o Rol <select id="sit-tuss">
+        <option value="">Todas</option><option value="rol">Ligado a procedimento</option>
+        <option value="regra">Por regra geral</option><option value="sem">Sem correlação</option></select></label>
+    </form>
+    <p class="nota suave">“Sem correlação” é o que a ANS indica na tabela. Não quer dizer, por si só, que o plano possa negar o atendimento.</p>
+    <p class="topo" id="quantos-tuss" role="status"></p>
+    <div class="rolagem"><table><thead><tr><th>Código</th><th>Termo TUSS</th><th>No Rol</th></tr></thead><tbody id="lista-tuss"></tbody></table></div>
+    <button class="acao mais" type="button" id="mais-tuss">Mostrar mais</button>
+  </section>
+
+  <section id="conferencia" hidden></section>
+</main>
+<script id="dados" type="application/json">/*DADOS*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("dados").textContent);
+const LOTE = 100;
+const SEG = {
+  OD: "Odontológico", AMB: "Ambulatorial", HCO: "Hospitalar com obstetrícia",
+  HSO: "Hospitalar sem obstetrícia", REF: "Plano referência",
+};
+const EXPLICA = {
+  "Ano da RN diferente": "O número da RN existe, mas com outro ano no portal da ANS.",
+  "Classificação diferente": "Capítulo, grupo ou subgrupo muda de uma planilha para a outra. A página usa o do Anexo I.",
+  "Código marcado NÃO, mas com procedimento": "A linha da correlação se contradiz.",
+  "DUT diferente": "O número da diretriz muda de uma planilha para a outra. A ficha usa o do Anexo I.",
+  "DUT no nome, sem número": "Vale consultar a diretriz de mesmo nome no Anexo II.",
+  "DUT sem menção no nome": "O nome não avisa que há diretriz de utilização.",
+  "Diretriz sem procedimento": "Está no Anexo II sem texto riscado, mas nenhum procedimento do Anexo I a cita.",
+  "Nome diferente nas duas planilhas": "Foram ligados ignorando “(COM DIRETRIZ DE UTILIZAÇÃO)”.",
+  "Procedimento sem código TUSS": "A tabela de correlação não aponta código para ele.",
+  "RN sem vigência": "O Anexo I cita a RN e deixa a vigência em branco.",
+  "Segmentação diferente": "A correlação traz marcação que o Anexo I não tem, ou o contrário no caso do PAC. A ficha usa o Anexo I.",
+  "Sigla na coluna errada": "Vale a coluna: a célula preenchida foi lida como marcada.",
+  "Vigência diferente": "A data muda de uma planilha para a outra.",
+  "Vigência diferente da norma": "A data da planilha não é a que o portal informa para a RN.",
+  "Vigência mal escrita": "O texto não é uma data válida; a ficha mostra como está na planilha.",
+};
+const el = (id) => document.getElementById(id);
+const numero = (n) => n.toLocaleString("pt-BR");
+const conta = (n, um, varios) => `${numero(n)} ${n === 1 ? um : varios}`;
+const limpo = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const br = (iso) => iso.split("-").reverse().join("/");
+const agora = new Date();
+const HOJE = [agora.getFullYear(), agora.getMonth() + 1, agora.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+
+function h(tag, props, ...filhos) {
+  const no = document.createElement(tag);
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (k === "clique") no.addEventListener("click", v);
+    else if (k in no) no[k] = v;
+    else no.setAttribute(k, v);
+  }
+  no.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== ""));
+  return no;
+}
+const externo = (url, texto) => h("a", { href: url, target: "_blank", rel: "noopener" }, texto);
+const local = (md, texto) => externo(md.split("/").map(encodeURIComponent).join("/"), texto);
+
+const PROC = new Map(D.procedimentos.map((p) => [p.id, p]));
+const DUT = new Map(D.diretrizes.map((d) => [d.n, d]));
+const NORMA = new Map(D.normas.map((n) => [n.n, n]));
+const norma = (rn) => NORMA.get(Number(rn.slice(0, 3)));
+const CODIGOS = D.codigos.map(([codigo, termo, sit, base, elos]) => ({ codigo, termo, sit, base, elos }));
+for (const p of D.procedimentos) {
+  p.codigos = [];
+  p.avisos = [];
+  p.pac = p.seg.includes("PAC");
+  p.planos = p.seg.filter((s) => s !== "PAC");
+  p.futura = p.vig.map((v) => v[1]).filter((v) => v > HOJE).sort()[0] ?? "";
+}
+for (const c of CODIGOS) {
+  c.busca = `${c.codigo} ${limpo(c.termo)}`;
+  for (const [id, seg] of c.elos) PROC.get(id).codigos.push({ c, seg });
+}
+for (const [tipo, , detalhe, id] of D.divergencias) if (id) PROC.get(id).avisos.push([tipo, detalhe]);
+for (const p of D.procedimentos) {
+  p.bNome = limpo(`${p.nome} ${DUT.get(p.dut)?.titulo ?? ""}`);
+  p.bResto = `${limpo(`${p.sub} ${p.grupo}`)} ${p.dut ? `dut ${p.dut}` : ""} ${p.rns.map((r) => `rn ${r}`).join(" ")}`;
+}
+for (const d of D.diretrizes) {
+  d.procs = D.procedimentos.filter((p) => p.dut === d.n);
+  // A redação riscada não conta na busca.
+  d.busca = limpo(`${d.titulo} ${d.md.replace(/~~[\s\S]*?~~/g, " ").replace(/[*\\]/g, "")}`);
+}
+for (const n of D.normas) n.procs = D.procedimentos.filter((p) => p.rns.some((r) => norma(r) === n));
+
+/* Todas as palavras precisam aparecer. Número curto casa inteiro (64 não acha 164);
+   com 4 dígitos ou mais, vale o começo do código TUSS. Sigla casa o começo da palavra. */
+function regras(texto) {
+  return limpo(texto).split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => {
+    if (/^\d+$/.test(w)) return new RegExp(w.length < 4 ? `(^|\\D)${w}(\\D|$)` : `(^|\\D)${w}`);
+    return w.length < 4 ? new RegExp(`(^|[^a-z0-9])${w}`) : { test: (t) => t.includes(w) };
+  });
+}
+const casa = (texto, rs) => rs.every((r) => r.test(texto));
+
+/* ---------- pesquisa ---------- */
+let achados = [];
+let mostrados = LOTE;
+const FILTROS = ["cap", "grupo", "seg", "dut", "pac", "rn", "vig"];
+
+function opcoes(id, todos, pares) {
+  const antes = el(id).value;
+  el(id).replaceChildren(h("option", { value: "" }, todos), ...pares.map(([v, t]) => h("option", { value: v }, t)));
+  el(id).value = pares.some(([v]) => v === antes) ? antes : "";
+}
+const distintos = (xs) => [...new Set(xs)];
+function opcoesDeGrupo() {
+  const cap = el("cap").value;
+  const nomes = distintos(D.procedimentos.filter((p) => !cap || p.cap === cap).map((p) => p.grupo));
+  opcoes("grupo", "Todos", nomes.sort((a, b) => a.localeCompare(b, "pt-BR")).map((g) => [g, g]));
+}
+
+function pesquisar() {
+  const rs = regras(el("texto").value);
+  const inicio = limpo(el("texto").value.trim());
+  const f = Object.fromEntries(FILTROS.map((id) => [id, el(id).value]));
+  const simNao = (escolha, valor) => !escolha || (escolha === "s") === valor;
+  achados = [];
+  for (const p of D.procedimentos) {
+    if ((f.cap && p.cap !== f.cap) || (f.grupo && p.grupo !== f.grupo) || (f.seg && !p.seg.includes(f.seg)) ||
+      !simNao(f.dut, p.dut > 0) || !simNao(f.pac, p.pac) || !simNao(f.vig, !p.futura) ||
+      (f.rn && !p.rns.some((r) => String(norma(r)?.n) === f.rn))) continue;
+    let nota = 0;
+    let motivo = "";
+    if (rs.length) {
+      if (p.bNome.startsWith(inicio)) nota = 4;
+      else if (casa(p.bNome, rs)) nota = 3;
+      else {
+        const porCodigo = p.codigos.find(({ c }) => casa(c.busca, rs));
+        if (porCodigo) { nota = 2; motivo = `TUSS ${porCodigo.c.codigo} – ${porCodigo.c.termo}`; }
+        else if (casa(`${p.bNome} ${p.bResto}`, rs)) nota = 1;
+        else continue;
+      }
+    }
+    achados.push({ p, nota, motivo });
+  }
+  achados.sort((a, b) => b.nota - a.nota || a.p.id - b.p.id);
+  mostrados = LOTE;
+  const total = D.procedimentos.length;
+  el("quantos").textContent = achados.length === total ? conta(total, "procedimento", "procedimentos")
+    : `${numero(achados.length)} de ${conta(total, "procedimento", "procedimentos")}`;
+  el("csv").hidden = !achados.length;
+  const duts = rs.length ? D.diretrizes.filter((d) => casa(d.busca, rs)).length : 0;
+  const soltos = rs.length ? CODIGOS.filter((c) => c.sit !== "rol" && casa(c.busca, rs)).length : 0;
+  const texto = el("texto").value;
+  const ir = (secao, campo, rotulo) => h("button", { type: "button", className: "simples", clique: () => {
+    el(campo).value = texto;
+    el(campo).dispatchEvent(new Event("input"));
+    location.hash = secao;
+  } }, rotulo);
+  el("nas-dut").replaceChildren(...[
+    duts ? ir("diretrizes", "texto-dut", `No texto de ${conta(duts, "diretriz", "diretrizes")}`) : "",
+    duts && soltos ? " · " : "",
+    soltos ? ir("tuss", "texto-tuss", `Em ${conta(soltos, "código TUSS sem procedimento", "códigos TUSS sem procedimento")}`) : "",
+  ].filter(Boolean));
+  listar();
+}
+
+function selos(p) {
+  return h("span", { className: "selos" },
+    p.futura ? h("span", { className: "selo sinal" }, `Vigência em ${br(p.futura)}`) : "",
+    p.planos.map((s) => h("span", { className: "selo", title: SEG[s] }, s)),
+    p.pac ? h("span", { className: "selo", title: "Alto custo / alta complexidade" }, "PAC") : "",
+    p.dut ? h("span", { className: "selo", title: "Tem diretriz de utilização" }, `DUT ${p.dut}`) : "");
+}
+function listar() {
+  el("resultados").replaceChildren(...achados.slice(0, mostrados).map(({ p, motivo }) => {
+    const b = h("button", { type: "button", className: "resultado", clique: () => { location.hash = `p${p.id}`; } },
+      h("strong", {}, p.nome), h("span", { className: "suave" }, `${p.grupo} › ${p.sub}`),
+      motivo ? h("span", { className: "suave" }, motivo) : "", selos(p));
+    b.dataset.id = p.id;
+    return h("li", {}, b);
+  }));
+  if (!achados.length) el("resultados").append(h("li", { className: "suave" }, "Nada encontrado. Tente menos palavras ou limpe os filtros."));
+  el("mais").hidden = achados.length <= mostrados;
+  marcar();
+}
+let aberto = 0;
+function marcar() {
+  for (const b of el("resultados").querySelectorAll("button")) {
+    if (Number(b.dataset.id) === aberto) b.setAttribute("aria-current", "true");
+    else b.removeAttribute("aria-current");
+  }
+}
+
+/* ---------- texto das diretrizes ---------- */
+function emLinha(texto) {
+  const raiz = document.createDocumentFragment();
+  let bold = false;
+  let del = false;
+  let solto = "";
+  const soltar = () => {
+    if (!solto) return;
+    let no = document.createTextNode(solto);
+    if (bold) no = h("strong", {}, no);
+    if (del) no = h("del", {}, no);
+    raiz.append(no);
+    solto = "";
+  };
+  for (const [parte] of texto.matchAll(/\\[^\p{L}\p{N}\s]|\*\*|~~|[\s\S]/gu)) {
+    if (parte === "**") { soltar(); bold = !bold; }
+    else if (parte === "~~") { soltar(); del = !del; }
+    else solto += parte.length > 1 && parte[0] === "\\" ? parte.slice(1) : parte;
+  }
+  soltar();
+  return raiz;
+}
+function tabela(linhas) {
+  const celulas = (l) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim());
+  const corpo = linhas.filter((l) => !/^\|[\s|:-]+\|?$/.test(l) || !l.includes("-"));
+  const t = h("table", {}, corpo.map((l, i) => h("tr", {}, celulas(l).map((c) => h(i ? "td" : "th", {}, emLinha(c))))));
+  return h("div", { className: "rolagem" }, t);
+}
+function textoDaDut(d) {
+  const caixa = h("div", { className: "dut" });
+  for (const bloco of d.md.split(/\n{2,}/)) {
+    const linhas = bloco.split("\n");
+    if (linhas[0].startsWith("|")) { caixa.append(tabela(linhas)); continue; }
+    const p = h("p", {}, emLinha(bloco));
+    const vivo = [...p.childNodes].some((n) => n.nodeName !== "DEL" && n.textContent.trim());
+    if (p.textContent.trim()) caixa.append(vivo ? p : h("del", {}, p));
+  }
+  if (d.excluida) caixa.classList.add("antiga");
+  const temRiscado = !d.excluida && d.md.includes("~~");
+  return h("div", {},
+    temRiscado ? h("label", { className: "nota suave" }, h("input", {
+      type: "checkbox", onchange: (e) => caixa.classList.toggle("antiga", e.target.checked),
+    }), " Mostrar a redação anterior, riscada") : "", caixa);
+}
+/* Só monta o texto ao abrir: a DUT 110 tem mais de 100 mil letras. */
+function abrirDut(d, aberta, rotulo) {
+  const caixa = h("details", {}, h("summary", {}, rotulo));
+  const montar = () => { if (caixa.open && caixa.children.length === 1) caixa.append(textoDaDut(d)); };
+  caixa.addEventListener("toggle", montar);
+  if (aberta) { caixa.open = true; montar(); }
+  return caixa;
+}
+
+/* ---------- ficha ---------- */
+function linhaDeNorma(rn, vig) {
+  const n = norma(rn);
+  const data = vig ? vig[1] ? br(vig[1]) : `“${vig[0]}”, como está na planilha` : "";
+  return h("div", { className: "item" },
+    h("a", { href: n ? `#rn${n.n}` : "#normas" }, `RN ${rn}`), data ? ` · vigência ${data}` : "",
+    n ? h("p", { className: "nota suave" }, n.ementa) : "");
+}
+function ficha(p) {
+  aberto = p?.id ?? 0;
+  marcar();
+  el("pesquisa").classList.toggle("aberta", Boolean(p));
+  el("par").classList.toggle("aberta-par", Boolean(p));
+  if (!p) {
+    el("ficha").replaceChildren(h("p", { className: "suave" }, "Escolha um procedimento para ver a cobertura, a diretriz de utilização e os códigos TUSS."));
+    return;
+  }
+  const d = DUT.get(p.dut);
+  const mesmasDatas = p.vig.length === p.rns.length;
+  el("ficha").replaceChildren(...[
+    h("button", { type: "button", className: "acao voltar", clique: () => { location.hash = "pesquisa"; } }, "← Voltar aos resultados"),
+    h("h2", {}, p.nome),
+    h("p", { className: "suave" }, [p.cap, p.grupo, p.sub].join(" › ")),
+    p.futura ? h("p", { className: "selos" }, h("span", { className: "selo sinal" },
+      `${p.rns.length > 1 ? "Alteração vigente" : "Cobertura"} a partir de ${br(p.futura)}`)) : "",
+    h("h3", {}, "Cobertura por segmentação do plano"),
+    h("ul", { className: "cobertura" }, Object.entries(SEG).map(([s, nome]) => {
+      const sim = p.seg.includes(s);
+      return h("li", { className: sim ? "sim" : "" }, h("b", {}, `${sim ? "✓" : "–"} ${s}`), nome, sim ? "" : ": não consta");
+    })),
+    h("p", { className: "nota", style: "margin-top:10px" }, p.pac
+      ? "PAC: procedimento de alto custo ou alta complexidade." : "Não é marcado como alto custo ou alta complexidade (PAC)."),
+    ...(d ? [h("h3", {}, "Diretriz de utilização"),
+      p.nota ? h("p", { className: "nota suave" }, `Na planilha: ${p.nota}`) : "",
+      abrirDut(d, d.md.length < 5000, `DUT ${d.n} – ${d.titulo}`),
+      h("p", { className: "elos" }, local(D.dut_md, "Anexo II completo"))] : []),
+    h("h3", {}, `Códigos TUSS (${numero(p.codigos.length)})`),
+    p.codigos.length ? h("div", { className: "rolagem" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, "Código"), h("th", {}, "Termo"), h("th", {}, "Segmentações do código"))),
+      h("tbody", {}, p.codigos.map(({ c, seg }) => h("tr", {}, h("td", { className: "codigo" }, c.codigo), h("td", {}, c.termo),
+        h("td", {}, seg.join(", ") || "–")))))) : h("p", { className: "suave" }, "A tabela de correlação não aponta código para este procedimento."),
+    p.codigos.length ? h("p", { className: "nota suave" }, "A tabela TUSS não tem coluna para o plano referência (REF).") : "",
+    h("h3", {}, "Normas citadas"),
+    ...(p.rns.length ? p.rns.map((r, i) => linhaDeNorma(r, mesmasDatas ? p.vig[i] : i === p.rns.length - 1 ? p.vig[0] : null))
+      : [h("p", { className: "nota" }, "Sem RN de alteração na planilha: vale a RN 465/2021, vigente desde 01/04/2021.")]),
+    ...(p.avisos.length ? [h("h3", {}, "Divergências nas planilhas"),
+      h("ul", { className: "nota" }, p.avisos.map(([t, x]) => h("li", {}, h("strong", {}, t), `: ${x}`)))] : []),
+    h("p", { className: "nota suave", style: "margin-top:20px" }, `Anexo I, linha ${p.id} da planilha.`),
+  ].filter(Boolean));
+  el("ficha").scrollTop = 0;
+}
+
+function baixarCsv() {
+  const campo = (v) => `"${String(v).replaceAll('"', '""')}"`;
+  const linhas = [["Procedimento", "Capítulo", "Grupo", "Subgrupo", "OD", "AMB", "HCO", "HSO", "REF", "PAC", "DUT", "RN", "Vigência", "Códigos TUSS"]];
+  for (const { p } of achados) {
+    linhas.push([p.nome, p.cap, p.grupo, p.sub, ...["OD", "AMB", "HCO", "HSO", "REF", "PAC"].map((s) => (p.seg.includes(s) ? "Sim" : "Não")),
+      p.dut || "", p.rns.join(", "), p.vig.map((v) => v[0]).join(", "), distintos(p.codigos.map(({ c }) => c.codigo)).join(", ")]);
+  }
+  const url = URL.createObjectURL(new Blob(["\ufeff", linhas.map((l) => l.map(campo).join(";")).join("\r\n")], { type: "text/csv" }));
+  h("a", { href: url, download: "rol_procedimentos.csv" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- panorama ---------- */
+function filtrar(escolhas) {
+  el("filtros").reset();
+  for (const [id, v] of Object.entries(escolhas)) {
+    el(id).value = v;
+    if (id === "cap") opcoesDeGrupo();
+  }
+  pesquisar();
+  location.hash = "pesquisa";
+  scrollTo(0, 0);
+}
+function panorama() {
+  const P = D.procedimentos;
+  const quantos = (f) => P.filter(f).length;
+  const total = (rotulo, n) => h("div", {}, h("dt", {}, rotulo), h("dd", {}, numero(n)));
+  const caps = distintos(P.map((p) => p.cap));
+  const colunas = [...Object.keys(SEG), "PAC"];
+  const celula = (n, escolhas) => h("td", { className: "num" }, n ? h("button", { type: "button", className: "simples", clique: () => filtrar(escolhas) }, numero(n)) : "–");
+  const matriz = h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, "Capítulo"), colunas.map((s) => h("th", { className: "num", title: SEG[s] ?? "Alto custo / alta complexidade" }, s)),
+      h("th", { className: "num" }, "Com DUT"), h("th", { className: "num" }, "Total"))),
+    h("tbody", {}, caps.map((cap) => {
+      const doCap = P.filter((p) => p.cap === cap);
+      return h("tr", {}, h("th", { scope: "row" }, cap),
+        colunas.map((s) => celula(doCap.filter((p) => p.seg.includes(s)).length, s === "PAC" ? { cap, pac: "s" } : { cap, seg: s })),
+        celula(doCap.filter((p) => p.dut).length, { cap, dut: "s" }), celula(doCap.length, { cap }));
+    })));
+  const grupos = new Map();
+  for (const p of P) grupos.set(p.grupo, (grupos.get(p.grupo) ?? 0) + 1);
+  const ordem = [...grupos].sort((a, b) => b[1] - a[1]);
+  const maior = ordem[0][1];
+  const recentes = P.flatMap((p) => p.vig.filter((v) => v[1]).slice(-1).map((v) => [v[1], p])).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 15);
+  const muitos = P.map((p) => [distintos(p.codigos.map(({ c }) => c.codigo)).length, p]).sort((a, b) => b[0] - a[0]).slice(0, 10);
+  const elo = (p) => h("a", { href: `#p${p.id}` }, p.nome);
+  el("panorama").replaceChildren(
+    h("dl", { className: "totais" }, total("procedimentos", P.length), total("com diretriz de utilização", quantos((p) => p.dut)),
+      total("de alta complexidade (PAC)", quantos((p) => p.pac)), total("ainda não vigentes", quantos((p) => p.futura)),
+      total("códigos TUSS", CODIGOS.length), total("ligados a procedimento", CODIGOS.filter((c) => c.sit === "rol").length)),
+    h("div", { className: "bloco" }, h("div", { className: "topo" }, h("h2", {}, "Capítulo e segmentação"), h("span", { className: "suave" }, "Clique em um número para ver a lista")),
+      h("div", { className: "rolagem" }, matriz),
+      h("p", { className: "nota suave" }, `${Object.entries(SEG).map(([s, n]) => `${s}: ${n.toLowerCase()}`).join("; ")}. Um procedimento pode estar em várias segmentações.`)),
+    h("div", { className: "bloco" }, h("div", { className: "topo" }, h("h2", {}, "Procedimentos por grupo")),
+      h("div", { className: "grupos" }, ordem.map(([g, n]) => h("button", { type: "button", title: `${g}: ${conta(n, "procedimento", "procedimentos")}`, clique: () => filtrar({ grupo: g }) },
+        h("span", {}, g), h("span", { className: "trilho" }, h("i", { style: `width:${(n / maior) * 85}%` }), numero(n)))))),
+    h("div", { className: "bloco" }, h("div", { className: "topo" }, h("h2", {}, "Vigências mais recentes")),
+      h("div", { className: "rolagem" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Vigência"), h("th", {}, "RN"), h("th", {}, "Procedimento"))),
+        h("tbody", {}, recentes.map(([v, p]) => h("tr", {}, h("td", { className: "codigo" }, br(v), v > HOJE ? h("span", { className: "selos" }, h("span", { className: "selo sinal" }, "Futura")) : ""),
+          h("td", { className: "codigo" }, p.rns.at(-1) ?? "–"), h("td", {}, elo(p)))))))),
+    h("div", { className: "bloco" }, h("div", { className: "topo" }, h("h2", {}, "Procedimentos com mais códigos TUSS")),
+      h("div", { className: "rolagem" }, h("table", {}, h("tbody", {}, muitos.map(([n, p]) => h("tr", {}, h("td", { className: "num" }, numero(n)), h("td", {}, elo(p)))))))));
+}
+
+/* ---------- diretrizes ---------- */
+function trecho(d, rs, texto) {
+  const palavra = limpo(texto).split(/[^\p{L}\p{N}]+/u).filter(Boolean).sort((a, b) => b.length - a.length)[0];
+  const plano = d.md.replace(/~~[\s\S]*?~~/g, " ").replace(/[*\\|]/g, "").replace(/\s+/g, " ").normalize("NFC");
+  // Sem acento, letra a letra, as posições continuam valendo no original.
+  const simples = [...plano].map((c) => limpo(c)[0] ?? " ").join("");
+  const letras = [...plano];
+  const i = simples.indexOf(palavra);
+  if (i < 0) return "";
+  const a = Math.max(0, i - 90);
+  const fim = i + palavra.length;
+  return h("p", { className: "nota suave" }, a ? "…" : "", letras.slice(a, i).join(""), h("mark", {}, letras.slice(i, fim).join("")), letras.slice(fim, fim + 130).join(""), "…");
+}
+function listarDuts(alvo) {
+  const texto = el("texto-dut").value;
+  const rs = regras(texto);
+  const visiveis = D.diretrizes.filter((d) => casa(`${d.n} ${d.busca}`, rs));
+  el("quantas-dut").textContent = conta(visiveis.length, "diretriz", "diretrizes");
+  el("lista-dut").replaceChildren(...visiveis.map((d) => {
+    const item = h("div", { className: "item", id: `dut${d.n}` },
+      abrirDut(d, alvo === d.n, `DUT ${d.n} – ${d.titulo}`),
+      d.excluida ? h("p", { className: "selos" }, h("span", { className: "selo" }, "Excluída")) : "",
+      rs.length ? trecho(d, rs, texto) : "",
+      d.procs.length ? h("p", { className: "elos" }, d.procs.map((p) => h("a", { href: `#p${p.id}` }, p.nome)))
+        : d.excluida ? "" : h("p", { className: "nota suave" }, "Nenhum procedimento do Anexo I cita este número."));
+    return item;
+  }));
+}
+
+/* ---------- normas ---------- */
+function normas() {
+  const itens = [...D.normas].sort((a, b) => b.vig.localeCompare(a.vig) || b.n - a.n);
+  el("normas").replaceChildren(
+    h("p", { className: "nota suave", style: "margin-bottom:16px" }, "A RN 465/2021 e as resoluções que a alteram, da vigência mais nova para a mais antiga. As ementas e as datas vêm do portal da ANS, pelo projeto mapa_acervo."),
+    ...itens.map((n) => h("div", { className: "item", id: `rn${n.n}` },
+      h("h2", {}, `RN ${n.rn}`),
+      h("p", { className: "suave" }, `De ${br(n.data)}${n.vig ? ` · vigência ${br(n.vig)}` : ""}`),
+      n.vig > HOJE || n.n > D.base ? h("p", { className: "selos" }, n.vig > HOJE ? h("span", { className: "selo sinal" }, "Ainda não vigente") : "",
+        n.n > D.base ? h("span", { className: "selo sinal" }, "Posterior às planilhas") : "") : "",
+      h("p", { className: "nota" }, n.ementa),
+      h("p", { className: "elos" }, n.md ? local(n.md, "Texto") : "", externo(n.url, "Portal da ANS")),
+      n.procs.length ? h("details", {}, h("summary", {}, `${conta(n.procs.length, "procedimento cita", "procedimentos citam")} esta RN`),
+        h("ul", {}, n.procs.map((p) => h("li", {}, h("a", { href: `#p${p.id}` }, p.nome))))) : "",
+      n.dut.length ? h("p", { className: "elos" }, h("span", { className: "suave" }, "Citada nas diretrizes:"), n.dut.map((d) => h("a", { href: `#dut${d}` }, `DUT ${d}`))) : "")));
+}
+
+/* ---------- códigos TUSS ---------- */
+let tussMostrados = LOTE;
+function listarTuss() {
+  const rs = regras(el("texto-tuss").value);
+  const sit = el("sit-tuss").value;
+  const visiveis = CODIGOS.filter((c) => (!sit || c.sit === sit) && casa(c.busca, rs));
+  el("quantos-tuss").textContent = conta(visiveis.length, "código", "códigos");
+  el("lista-tuss").replaceChildren(...visiveis.slice(0, tussMostrados).map((c) => h("tr", {},
+    h("td", { className: "codigo" }, c.codigo), h("td", {}, c.termo),
+    h("td", {}, c.sit === "sem" ? h("span", { className: "suave" }, "Sem correlação") : c.sit === "regra" ? c.base
+      : distintos(c.elos.map(([id]) => id)).map((id) => h("div", {}, h("a", { href: `#p${id}` }, PROC.get(id).nome)))))));
+  el("mais-tuss").hidden = visiveis.length <= tussMostrados;
+}
+
+/* ---------- conferência ---------- */
+function conferencia() {
+  const tipos = new Map();
+  for (const x of D.divergencias) tipos.set(x[0], [...(tipos.get(x[0]) ?? []), x]);
+  el("conferencia").replaceChildren(
+    h("p", { className: "nota", style: "margin-bottom:16px" }, `${conta(D.divergencias.length, "ponto", "pontos")} em que as planilhas se contradizem, divergem do portal ou deixam lacunas. Nada foi corrigido nos dados: a página mostra o valor original.`),
+    ...[...tipos].map(([tipo, xs]) => h("details", { className: "item" }, h("summary", {}, `${tipo} (${numero(xs.length)})`),
+      h("p", { className: "nota suave" }, EXPLICA[tipo] ?? ""),
+      h("ul", { className: "nota" }, xs.map(([, item, detalhe, id]) => h("li", {}, id ? h("a", { href: `#p${id}` }, item) : h("strong", {}, item), h("br"), detalhe))))));
+}
+
+/* ---------- navegação ---------- */
+const SECOES = ["pesquisa", "panorama", "diretrizes", "normas", "tuss", "conferencia"];
+const PRONTAS = new Set();
+const MONTAR = { panorama, normas, conferencia, tuss: listarTuss, diretrizes: listarDuts };
+function rota() {
+  const alvo = location.hash.slice(1) || "pesquisa";
+  const [, tipo, n] = /^(p|dut|rn)(\d+)$/.exec(alvo) ?? [];
+  const secao = { p: "pesquisa", dut: "diretrizes", rn: "normas" }[tipo] ?? (SECOES.includes(alvo) ? alvo : "pesquisa");
+  for (const s of SECOES) el(s).hidden = s !== secao;
+  for (const a of el("nav").children) {
+    if (a.hash === `#${secao}`) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  if (tipo === "dut") { el("texto-dut").value = ""; listarDuts(Number(n)); PRONTAS.add("diretrizes"); }
+  else if (MONTAR[secao] && !PRONTAS.has(secao)) { MONTAR[secao](); PRONTAS.add(secao); }
+  if (secao === "pesquisa") {
+    ficha(tipo === "p" ? PROC.get(Number(n)) : undefined);
+    if (tipo === "p" && el("ficha").getBoundingClientRect().top < 0) el("par").scrollIntoView();
+  }
+  if (tipo === "dut" || tipo === "rn") el(`${tipo}${n}`)?.scrollIntoView();
+}
+
+function iniciar() {
+  const posteriores = D.normas.filter((n) => n.n > D.base);
+  el("base").textContent = `Anexo I da RN 465/2021, atualizado até a RN ${NORMA.get(D.base)?.rn ?? D.base}, e correlação TUSS de ${D.tuss_versao}.`;
+  if (posteriores.length) {
+    el("aviso").hidden = false;
+    el("aviso").replaceChildren("As planilhas não incluem ", ...posteriores.flatMap((n, i) => [i ? ", " : "",
+      h("a", { href: `#rn${n.n}` }, `RN ${n.rn}`), ` (vigência ${br(n.vig)})`]), ". Baixe os anexos novos no portal da ANS quando saírem e gere a página outra vez.");
+  }
+  opcoes("cap", "Todos", distintos(D.procedimentos.map((p) => p.cap)).map((c) => [c, c]));
+  opcoesDeGrupo();
+  opcoes("seg", "Todas", Object.entries(SEG).map(([s, n]) => [s, `${s} – ${n}`]));
+  opcoes("rn", "Todas", D.normas.filter((n) => n.procs.length).reverse().map((n) => [String(n.n), `RN ${n.rn}`]));
+  const digitar = (id, acao) => {
+    let espera;
+    el(id).addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(acao, 120); });
+  };
+  digitar("texto", pesquisar);
+  digitar("texto-dut", () => { listarDuts(); PRONTAS.add("diretrizes"); });
+  digitar("texto-tuss", () => { tussMostrados = LOTE; listarTuss(); PRONTAS.add("tuss"); });
+  el("cap").addEventListener("change", opcoesDeGrupo);
+  for (const id of FILTROS) el(id).addEventListener("change", pesquisar);
+  el("sit-tuss").addEventListener("change", () => { tussMostrados = LOTE; listarTuss(); });
+  el("filtros").addEventListener("reset", () => setTimeout(() => { opcoesDeGrupo(); pesquisar(); }));
+  for (const f of document.querySelectorAll("form")) f.addEventListener("submit", (e) => e.preventDefault());
+  el("mais").addEventListener("click", () => { mostrados += LOTE; listar(); });
+  el("mais-tuss").addEventListener("click", () => { tussMostrados += LOTE; listarTuss(); });
+  el("csv").addEventListener("click", baixarCsv);
+  addEventListener("hashchange", rota);
+  pesquisar();
+  rota();
+}
+iniciar();
+</script>
+</body>
+</html>
