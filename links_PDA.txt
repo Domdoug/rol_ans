@@ -1,0 +1,4 @@
+Terminologia Unificada da Saúde Suplementar (TUSS) 
+https://dados.gov.br/dados/conjuntos-dados/terminologia-unificada-da-saude-suplementar-tuss
+
+O componente de representação de conceitos em saúde estabelece o conjunto de termos para identificar os eventos e itens assistenciais da saúde suplementar, consolidados na Terminologia Unificada da Saúde Suplementar - TUSS.
