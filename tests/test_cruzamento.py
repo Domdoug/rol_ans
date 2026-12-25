@@ -12,7 +12,7 @@ TUSS = LinhaTuss(
     9, "30101010", "Cisto", True, "EXÉRESE DE CISTO", "", "", ("AMB", "HCO"), "",
     "FACE", "CABEÇA", "CIRURGIA",
 )  # fmt: skip
-RN = Norma(604, 2024, "2024-05-06", "2024-05-07", "vigente", "", "", "")
+RN = Norma(604, 2024, "2024-05-06", "2024-05-07", "", "")
 
 
 def rodar(

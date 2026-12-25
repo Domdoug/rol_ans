@@ -1,9 +1,13 @@
-"""Texto das diretrizes de utilização (Anexo II), no Markdown do mapa_acervo."""
+"""Texto das diretrizes de utilização, no PDF do Anexo II da RN 465/2021."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
+
+from rol import pdf, pdf_md
+from rol.texto import data_iso
 
 _FIM_DO_SUMARIO = "ANEXO II - DIRETRIZES DE UTILIZAÇÃO PARA COBERTURA DE"
 _APENDICE = "APÊNDICE DE NORMATIVOS"
@@ -19,6 +23,26 @@ class Diretriz:
     titulo: str
     texto: str
     excluida: bool
+
+
+def converter(caminho: Path) -> str:
+    """Markdown do PDF, com `~~` na redação antiga."""
+    conversao = pdf_md.montar_corpo(pdf.ler_pdf(caminho))
+    if conversao.paginas_sem_texto:
+        paginas = ", ".join(map(str, conversao.paginas_sem_texto))
+        raise ErroDiretrizes(f"{caminho.name}: páginas sem texto: {paginas}")
+    if conversao.aproveitamento < pdf_md.APROVEITAMENTO_MINIMO:
+        raise ErroDiretrizes(f"{caminho.name}: parte do texto não foi lida")
+    return conversao.markdown
+
+
+def alteracoes(markdown: str) -> dict[str, str]:
+    """RNs e datas do "Apêndice de normativos", no fim do Anexo II."""
+    apendice = markdown[markdown.rfind(_APENDICE) :]
+    datas = re.findall(
+        r"RN\s*nº\s*(\d{3})\s*[,.]?\s*de\s*(\d{2}/\d{2}/\d{4})", apendice
+    )
+    return {f"{numero}/{data[-4:]}": data_iso(data) for numero, data in datas}
 
 
 def _titulo(linha: str, numero: int) -> bool:

@@ -63,7 +63,7 @@ def test_coluna_trocada_interrompe(tmp_path: Path) -> None:
 
 def test_localizar_exige_uma(tmp_path: Path) -> None:
     (tmp_path / "~$Anexo.xlsx").touch()
-    with pytest.raises(planilhas.ErroPlanilha, match="nenhuma"):
+    with pytest.raises(planilhas.ErroPlanilha, match="nenhum"):
         planilhas.localizar(tmp_path, "*Anexo*.xlsx")
 
 

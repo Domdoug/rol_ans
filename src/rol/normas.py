@@ -1,16 +1,19 @@
-"""RNs que instituem ou alteram o Rol, no catálogo do mapa_acervo."""
+"""RNs que instituem ou alteram o Rol, na lista `dados/normas.csv`."""
 
 from __future__ import annotations
 
-import json
+import csv
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+
+from rol.texto import data_iso
 
 ROL = 465
 
 
-class ErroAcervo(Exception):
-    """Falta algo no projeto mapa_acervo."""
+class ErroNormas(Exception):
+    """A lista de normas não tem o formato esperado."""
 
 
 @dataclass(frozen=True)
@@ -19,53 +22,53 @@ class Norma:
     ano: int
     data: str
     vigencia: str
-    situacao: str
     ementa: str
     url: str
-    md: str
 
     @property
     def rotulo(self) -> str:
         return f"{self.numero}/{self.ano}"
 
 
-def ler(acervo: Path) -> list[Norma]:
-    catalogo = acervo / "catalogo" / "atos.jsonl"
-    if not catalogo.exists():
-        raise ErroAcervo(f"Não achei {catalogo}")
+def _data(texto: str) -> str:
+    # O Excel troca "2027-03-01" por "01/03/2027" ao salvar.
+    return data_iso(texto) or texto.strip()
+
+
+def ler(caminho: Path) -> list[Norma]:
+    if not caminho.exists():
+        raise ErroNormas(f"Não achei {caminho}")
     normas = {}
-    for linha in catalogo.read_text(encoding="utf-8").splitlines():
-        ato = json.loads(linha)
-        numero = str(ato["numero"])
-        if ato["tipo"] != "Resolução Normativa" or not numero.isdigit():
-            continue
-        altera = int(numero) > ROL and "465, de 24 de fevereiro" in ato["ementa"]
-        if not (altera or (int(numero) == ROL and ato["ano"] == 2021)):
-            continue
-        if int(numero) == 999:  # páginas de consolidação, não são normas
-            continue
-        pasta = acervo / "normas" / "resolucao-normativa" / str(ato["ano"])
-        textos = sorted(pasta.glob(f"*-{ato['id']}.md"))
-        normas[int(numero)] = Norma(
-            numero=int(numero),
-            ano=ato["ano"],
-            data=ato["data"],
-            vigencia=ato["data_vigencia"],
-            situacao=ato["situacao"],
-            ementa=ato["ementa"],
-            url=ato["url"],
-            md=textos[0].relative_to(acervo).as_posix() if textos else "",
-        )
+    with caminho.open(encoding="utf-8-sig", newline="") as arquivo:
+        for linha in csv.DictReader(arquivo, delimiter=";"):
+            try:
+                norma = Norma(
+                    numero=int(linha["numero"]),
+                    ano=int(linha["ano"]),
+                    data=_data(linha["data"]),
+                    vigencia=_data(linha["vigencia"]),
+                    ementa=linha["ementa"].strip(),
+                    url=linha["url"].strip(),
+                )
+            except (KeyError, ValueError, AttributeError, TypeError) as erro:
+                raise ErroNormas(f"{caminho.name}: linha inválida: {linha}") from erro
+            normas[norma.numero] = norma
     if ROL not in normas:
-        raise ErroAcervo("A RN 465/2021 não está no catálogo")
+        raise ErroNormas(f"{caminho.name}: falta a RN 465/2021")
     return [normas[n] for n in sorted(normas)]
 
 
-def texto_das_diretrizes(acervo: Path) -> tuple[str, str]:
-    """Markdown do Anexo II vigente e o caminho dele dentro do acervo."""
-    pasta = acervo / "normas" / "resolucao-normativa" / "2021"
-    achados = sorted(pasta.glob("resolucao-normativa-ans-465-*--anexo-ii-*.md"))
-    if len(achados) != 1:
-        raise ErroAcervo(f"Esperava um Anexo II da RN 465 em {pasta}")
-    caminho = achados[0]
-    return caminho.read_text(encoding="utf-8"), caminho.relative_to(acervo).as_posix()
+def completar(
+    normas: list[Norma], datas: Mapping[str, str], vigencias: Mapping[str, str]
+) -> tuple[list[Norma], list[Norma]]:
+    """Junta as RNs citadas nos anexos que faltam na lista, sem ementa nem link."""
+    conhecidas = {n.numero for n in normas}
+    novas = {}
+    for rotulo in (*datas, *vigencias):
+        numero, ano = map(int, rotulo.split("/"))
+        if numero > ROL and numero not in conhecidas:
+            novas[numero] = Norma(
+                numero, ano, datas.get(rotulo, ""), vigencias.get(rotulo, ""), "", ""
+            )
+    faltam = [novas[n] for n in sorted(novas)]
+    return sorted([*normas, *faltam], key=lambda n: n.numero), faltam

@@ -243,7 +243,7 @@ function h(tag, props, ...filhos) {
   return no;
 }
 const externo = (url, texto) => h("a", { href: url, target: "_blank", rel: "noopener" }, texto);
-const local = (md, texto) => externo(md.split("/").map(encodeURIComponent).join("/"), texto);
+const local = (caminho, texto) => externo(caminho.split("/").map(encodeURIComponent).join("/"), texto);
 
 const PROC = new Map(D.procedimentos.map((p) => [p.id, p]));
 const DUT = new Map(D.diretrizes.map((d) => [d.n, d]));
@@ -461,7 +461,7 @@ function ficha(p) {
     ...(d ? [h("h3", {}, "Diretriz de utilização"),
       p.nota ? h("p", { className: "nota suave" }, `Na planilha: ${p.nota}`) : "",
       abrirDut(d, d.md.length < 5000, `DUT ${d.n} – ${d.titulo}`),
-      h("p", { className: "elos" }, local(D.dut_md, "Anexo II completo"))] : []),
+      h("p", { className: "elos" }, local(D.dut_pdf, "Anexo II completo (PDF)"))] : []),
     h("h3", {}, `Códigos TUSS (${numero(p.codigos.length)})`),
     p.codigos.length ? h("div", { className: "rolagem" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, "Código"), h("th", {}, "Termo"), h("th", {}, "Segmentações do código"))),
@@ -575,14 +575,14 @@ function listarDuts(alvo) {
 function normas() {
   const itens = [...D.normas].sort((a, b) => b.vig.localeCompare(a.vig) || b.n - a.n);
   el("normas").replaceChildren(
-    h("p", { className: "nota suave", style: "margin-bottom:16px" }, "A RN 465/2021 e as resoluções que a alteram, da vigência mais nova para a mais antiga. As ementas e as datas vêm do portal da ANS, pelo projeto mapa_acervo."),
+    h("p", { className: "nota suave", style: "margin-bottom:16px" }, "A RN 465/2021 e as resoluções que a alteram, da vigência mais nova para a mais antiga. As ementas e as datas vêm do portal da ANS."),
     ...itens.map((n) => h("div", { className: "item", id: `rn${n.n}` },
       h("h2", {}, `RN ${n.rn}`),
-      h("p", { className: "suave" }, `De ${br(n.data)}${n.vig ? ` · vigência ${br(n.vig)}` : ""}`),
+      h("p", { className: "suave" }, [n.data && `De ${br(n.data)}`, n.vig && `vigência ${br(n.vig)}`].filter(Boolean).join(" · ")),
       n.vig > HOJE || n.n > D.base ? h("p", { className: "selos" }, n.vig > HOJE ? h("span", { className: "selo sinal" }, "Ainda não vigente") : "",
         n.n > D.base ? h("span", { className: "selo sinal" }, "Posterior às planilhas") : "") : "",
-      h("p", { className: "nota" }, n.ementa),
-      h("p", { className: "elos" }, n.md ? local(n.md, "Texto") : "", externo(n.url, "Portal da ANS")),
+      h("p", { className: "nota" }, n.ementa || "Ementa ainda não incluída em dados/normas.csv."),
+      n.url ? h("p", { className: "elos" }, externo(n.url, "Portal da ANS")) : "",
       n.procs.length ? h("details", {}, h("summary", {}, `${conta(n.procs.length, "procedimento cita", "procedimentos citam")} esta RN`),
         h("ul", {}, n.procs.map((p) => h("li", {}, h("a", { href: `#p${p.id}` }, p.nome))))) : "",
       n.dut.length ? h("p", { className: "elos" }, h("span", { className: "suave" }, "Citada nas diretrizes:"), n.dut.map((d) => h("a", { href: `#dut${d}` }, `DUT ${d}`))) : "")));
@@ -641,7 +641,7 @@ function iniciar() {
   if (posteriores.length) {
     el("aviso").hidden = false;
     el("aviso").replaceChildren("As planilhas não incluem ", ...posteriores.flatMap((n, i) => [i ? ", " : "",
-      h("a", { href: `#rn${n.n}` }, `RN ${n.rn}`), ` (vigência ${br(n.vig)})`]), ". Baixe os anexos novos no portal da ANS quando saírem e gere a página outra vez.");
+      h("a", { href: `#rn${n.n}` }, `RN ${n.rn}`), ` (vigência ${br(n.vig)})`]), ". Quando os anexos novos saírem na ", externo(D.atualizacao, "página da ANS"), ", troque os arquivos e gere a página outra vez.");
   }
   opcoes("cap", "Todos", distintos(D.procedimentos.map((p) => p.cap)).map((c) => [c, c]));
   opcoesDeGrupo();

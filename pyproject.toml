@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Pesquisa do Rol de Procedimentos e Eventos em Saúde da ANS"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = ["openpyxl>=3.1.5"]
+dependencies = [
+    "openpyxl>=3.1.5",
+    "pymupdf>=2.3",
+]
 
 [project.scripts]
 rol = "rol.cli:main"
@@ -44,4 +47,10 @@ allowed-confusables = ["–", "—", "‘", "’", "×", "º", "ª", "°"]
 files = ["src", "tests"]
 mypy_path = ["src", "tests"]
 strict = true
+untyped_calls_exclude = ["pymupdf"]
 warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# O PyMuPDF não publica anotações de tipo completas.
+module = ["pymupdf"]
+ignore_missing_imports = true

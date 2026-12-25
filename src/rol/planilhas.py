@@ -79,11 +79,15 @@ class LinhaTuss:
 
 
 def localizar(pasta: Path, padrao: str) -> Path:
-    """A única planilha com esse nome; os temporários do Excel não contam."""
-    achadas = [p for p in sorted(pasta.glob(padrao)) if not p.name.startswith("~$")]
+    """O único arquivo com esse nome; os temporários do Excel não contam."""
+    achadas = [
+        p
+        for p in sorted(pasta.glob(padrao, case_sensitive=False))
+        if not p.name.startswith("~$")
+    ]
     if len(achadas) != 1:
-        nomes = ", ".join(p.name for p in achadas) or "nenhuma"
-        raise ErroPlanilha(f"Esperava uma planilha {padrao} em {pasta}: {nomes}")
+        nomes = ", ".join(p.name for p in achadas) or "nenhum"
+        raise ErroPlanilha(f"Esperava um arquivo {padrao} em {pasta}: {nomes}")
     return achadas[0]
 
 

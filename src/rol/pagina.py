@@ -10,6 +10,10 @@ from typing import Any
 from rol.cruzamento import Rol
 
 PAGINA = Path("docs/rol_procedimentos.html")
+ATUALIZACAO = (
+    "https://www.gov.br/ans/pt-br/acesso-a-informacao/"
+    "participacao-da-sociedade/atualizacao-do-rol-de-procedimentos"
+)
 _MODELO = Path(__file__).with_name("pagina_modelo.html")
 
 
@@ -20,13 +24,14 @@ def base_das_planilhas(rol: Rol, sumario: dict[str, str]) -> int:
 
 
 def dados_da_pagina(
-    rol: Rol, sumario: dict[str, str], tuss_versao: str, acervo: str, dut_md: str
+    rol: Rol, sumario: dict[str, str], tuss_versao: str, dut_pdf: str
 ) -> dict[str, Any]:
     """Conteúdo da página, com caminhos relativos à pasta `docs`."""
     return {
         "base": base_das_planilhas(rol, sumario),
         "tuss_versao": tuss_versao,
-        "dut_md": f"{acervo}/{dut_md}",
+        "dut_pdf": dut_pdf,
+        "atualizacao": ATUALIZACAO,
         "procedimentos": [
             {
                 "id": p.id,
@@ -57,7 +62,6 @@ def dados_da_pagina(
                 "vig": n.vigencia,
                 "ementa": n.ementa,
                 "url": n.url,
-                "md": f"{acervo}/{n.md}" if n.md else "",
                 "dut": sorted(
                     d.numero
                     for d in rol.diretrizes
