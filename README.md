@@ -9,6 +9,10 @@ códigos TUSS e normas.
 Na aba Pesquisar, a busca por “próstata” com a ficha de um dos procedimentos: cobertura,
 código TUSS e norma. As outras abas estão em [Telas](#telas).
 
+## Acesso à aplicação
+
+[Acessar consulta ao Rol da ANS](https://domdoug.github.io/rol_ans/)
+
 ## Uso
 
 ```powershell
